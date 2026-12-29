@@ -1,6 +1,6 @@
 [project]
 name = "indec-mcp"
-version = "0.5.0"
+version = "0.5.1"
 description = "MCP server for Argentina's official statistics (INDEC): inflation, wages, poverty, trade, population. Unofficial."
 readme = "README.md"
 requires-python = ">=3.12"
