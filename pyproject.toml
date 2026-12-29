@@ -29,13 +29,14 @@ dependencies = [
 Homepage = "https://github.com/MagcDEV/indec-mcp"
 Documentation = "https://github.com/MagcDEV/indec-mcp/blob/main/docs/development.md"
 Issues = "https://github.com/MagcDEV/indec-mcp/issues"
-"Hosted server" = "https://indec-mcp-production.up.railway.app/mcp"
+"Hosted server" = "https://indec-mcp-214653042568.us-central1.run.app/mcp"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
 [project.scripts]
 indec-sync = "indec_mcp.sync:main"
+indec-sync-gcs = "indec_mcp.gcs_sync:main"
 indec-mcp = "indec_mcp.server:main"
 indec-mcp-http = "indec_mcp.hosted:main"
 indec-stats = "indec_mcp.stats_cli:main"

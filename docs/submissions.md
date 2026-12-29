@@ -4,12 +4,14 @@ Everything needed to list the hosted server. Prepared 2026-11-07, from each dire
 
 | | |
 |---|---|
-| Endpoint | `https://indec-mcp-production.up.railway.app/mcp` (Streamable HTTP, no auth) |
+| Endpoint | `https://indec-mcp-214653042568.us-central1.run.app/mcp` (Streamable HTTP, no auth) |
 | Repo / docs | https://github.com/MagcDEV/indec-mcp |
 | Privacy policy | https://github.com/MagcDEV/indec-mcp/blob/main/PRIVACY.md |
 | Support | https://github.com/MagcDEV/indec-mcp/issues |
 | Icon | `docs/img/icon.png` (512×512, transparent) · raw: https://raw.githubusercontent.com/MagcDEV/indec-mcp/main/docs/img/icon.png |
 | License | MIT |
+
+> **Update (2026-12-29):** Hosting moved from Railway to Google Cloud Run (`https://indec-mcp-214653042568.us-central1.run.app/mcp`, snapshot on GCS at `https://storage.googleapis.com/indec-mcp-data-214653042568/indec.duckdb.gz`). Release `v0.5.1` is needed to republish the new URLs to PyPI and the Official MCP Registry, and update Glama, the Anthropic Connectors portal, and `awesome-remote-mcp-servers` PR #4128.
 
 ## Status (2026-11-07)
 
@@ -58,7 +60,7 @@ Portal: [claude.ai/directory/manage](https://claude.ai/directory/manage) → **S
 
 | Portal step | Answer |
 |---|---|
-| **1. Connection** | `https://indec-mcp-production.up.railway.app/mcp`, or pick the INDEC custom connector you already added |
+| **1. Connection** | `https://indec-mcp-214653042568.us-central1.run.app/mcp`, or pick the INDEC custom connector you already added |
 | **2. Tools** | The 17 tools sync automatically, all read-only and all titled. There are also 5 prompts and 3 resources |
 | **3. Listing: name** (≤100) | `INDEC Argentina (no oficial)`. Don't put "MCP" or "Server" in the name, and keep "no oficial" so it's not mistaken for INDEC itself |
 | **3. Listing: one-liner** (≤200) | `Argentina's official statistics from INDEC — inflation, wages, poverty, jobs, trade and population — with sources and periods cited. Unofficial; no signup.` |
@@ -77,7 +79,7 @@ Portal: [claude.ai/directory/manage](https://claude.ai/directory/manage) → **S
 
 > Ask about Argentina's economy and get answers built on official INDEC data (Instituto Nacional de Estadística y Censos), with the source, the period of each figure and provisional data clearly marked.
 >
-> Covers all 19 datasets of INDEC's new public API (Catálogo API-INDEC):
+> Covers all 24 datasets of INDEC's new public API (Catálogo API-INDEC):
 > - consumer prices by region and category since 2016
 > - basic food and total baskets (the poverty line)
 > - wages by sector
@@ -97,7 +99,7 @@ Portal: [claude.ai/directory/manage](https://claude.ai/directory/manage) → **S
 
 > Preguntá por la economía argentina y obtené respuestas con datos oficiales del INDEC, citando la fuente y el período de cada cifra y señalando los datos provisorios.
 >
-> Incluye los 19 datasets del Catálogo API-INDEC:
+> Incluye los 24 datasets del Catálogo API-INDEC:
 > - inflación (IPC) por región y categoría
 > - canastas básicas
 > - salarios
@@ -120,7 +122,7 @@ Portal: [claude.ai/directory/manage](https://claude.ai/directory/manage) → **S
 
 Both awesome-list PRs are blocked until the entries carry Glama badges. Glama says it ingests the official registry, but on 2026-11-07, right after publishing, our pages still returned 404. So submit both manually, signed in to glama.ai with GitHub (`glama.json` lists `MagcDEV` as maintainer):
 
-1. **Connector (hosted URL)**, for the remote list: https://glama.ai/mcp/connectors → add `https://indec-mcp-production.up.railway.app/mcp` (no auth).
+1. **Connector (hosted URL)**, for the remote list: https://glama.ai/mcp/connectors → add `https://indec-mcp-214653042568.us-central1.run.app/mcp` (no auth).
 2. **Server (repo)**, for the main list: https://glama.ai/mcp/servers → add `https://github.com/MagcDEV/indec-mcp`. Glama asks for a Dockerfile in its UI. Paste this one, which was tested: it builds from the public repo and answers `initialize` and `tools/list` (17 tools) over stdio, with no data or token needed:
 
 ```dockerfile
@@ -150,7 +152,7 @@ PR title: `Add MagcDEV/indec-mcp (Argentina INDEC statistics)`. If the PR is ope
 Section **🔬 Science & Research**, near other official-statistics servers. Keep the alphabetical order. Entries are only accepted once the endpoint answers an MCP `initialize`, which ours does.
 
 ```markdown
-- [INDEC Argentina (unofficial)](https://github.com/MagcDEV/indec-mcp) `https://indec-mcp-production.up.railway.app/mcp`
+- [INDEC Argentina (unofficial)](https://github.com/MagcDEV/indec-mcp) `https://indec-mcp-214653042568.us-central1.run.app/mcp`
   🔓 - Argentina's official INDEC statistics: inflation, wages, poverty, jobs, trade and population, with sources cited.
 ```
 

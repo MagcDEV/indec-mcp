@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+data/
+*.duckdb
+*.duckdb.tmp
+*.duckdb.wal
+.venv/
+.git/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+tests/
+docs/
+scripts/
+.mcp.json
+dist/

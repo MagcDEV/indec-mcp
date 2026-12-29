@@ -5,7 +5,7 @@ from .conftest import make_spec
 
 def test_real_snapshot_parses_all_datasets_with_primary_keys():
     datasets = parse_spec(load_snapshot())
-    assert len(datasets) == 19
+    assert len(datasets) == 24
     by_table = {d.table: d for d in datasets}
     assert by_table["canasta_crianza"].primary_key == ("Periodo",)
     assert by_table["pobreza_eph"].primary_key == ("area_geografica_nom", "periodo")

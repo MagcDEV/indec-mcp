@@ -663,12 +663,16 @@ class Mirror:
         ipc = self._records(
             "SELECT periodo, descripcion, tipo_de_indicador, valor FROM ipc_nacional "
             "WHERE region = 'Nacional' AND nivel IN ('Nivel General', 'Categoría') "
-            "AND descripcion IN ('Nivel general', 'Núcleo') AND tipo_de_indicador IN ('v_m','v_ia','v_acum') "
+            "AND lower(descripcion) IN ('nivel general', 'núcleo') AND tipo_de_indicador IN ('v_m','v_ia','v_acum') "
             "AND periodo = (SELECT max(periodo) FROM ipc_nacional)"
         )
         if ipc:
             def pick(desc, m):
-                return next((r["valor"] for r in ipc if r["descripcion"] == desc and r["tipo_de_indicador"] == m), None)
+                want = desc.lower()
+                return next(
+                    (r["valor"] for r in ipc if r["descripcion"].lower() == want and r["tipo_de_indicador"] == m),
+                    None,
+                )
 
             out["inflacion_ipc_nacional"] = {
                 "periodo": format_period(ipc[0]["periodo"]),

@@ -21,7 +21,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://indec-mcp-production.up.railway.app/mcp"
+      "url": "https://indec-mcp-214653042568.us-central1.run.app/mcp"
     }
   ],
   "packages": [

@@ -15,7 +15,7 @@ import httpx
 
 from .sync import _load_dotenv
 
-DEFAULT_URL = "https://indec-mcp-production.up.railway.app/stats"
+DEFAULT_URL = "https://indec-mcp-214653042568.us-central1.run.app/stats"
 
 
 def _table(rows: list[dict], cols: list[str]) -> str:

@@ -263,3 +263,18 @@ def test_compare_handles_series_without_index_level(mirror):
 def test_compare_validates(mirror, args, match):
     with pytest.raises(QueryError, match=match):
         mirror.compare(*args)
+
+
+def test_snapshot_matches_capitalized_nivel_general(tmp_path):
+    import duckdb
+    from indec_mcp.mirror import Mirror
+    from .fixture_db import build
+
+    db = build(tmp_path / "cap.duckdb")
+    before = Mirror(db).snapshot()["inflacion_ipc_nacional"]
+    con = duckdb.connect(str(db))
+    con.execute("UPDATE ipc_nacional SET descripcion = 'Nivel General' WHERE descripcion = 'Nivel general'")
+    con.close()
+    after = Mirror(db).snapshot()["inflacion_ipc_nacional"]
+    assert before["mensual_pct"] is not None and before["interanual_pct"] is not None
+    assert after == before
