@@ -25,7 +25,7 @@ import httpx
 
 log = logging.getLogger("indec_mcp.snapshot")
 
-DEFAULT_URL = "https://indec-mcp-production.up.railway.app/snapshot/indec.duckdb.gz"
+DEFAULT_URL = "https://storage.googleapis.com/indec-mcp-data-214653042568/indec.duckdb.gz"
 CHECK_EVERY_S = 6 * 3600
 
 
@@ -96,6 +96,7 @@ class SnapshotUpdater:
         self._client = client
         self.first_check = threading.Event()
         self._stop = threading.Event()
+        self._refresh_lock = threading.Lock()
 
     @property
     def meta_path(self) -> Path:
@@ -184,6 +185,22 @@ class SnapshotUpdater:
             log.warning("snapshot download failed (%s): %s", self.url, e)
         finally:
             self.first_check.set()
+
+    def trigger_refresh(self) -> bool:
+        """Start a non-blocking background refresh if due and none is already running."""
+        if not self.due():
+            return False
+        if not self._refresh_lock.acquire(blocking=False):
+            return False
+
+        def work() -> None:
+            try:
+                self.run_once()
+            finally:
+                self._refresh_lock.release()
+
+        threading.Thread(target=work, name="indec-snapshot-refresh", daemon=True).start()
+        return True
 
     def start(self) -> threading.Thread:
         self.apply_pending()

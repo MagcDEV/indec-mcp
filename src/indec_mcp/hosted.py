@@ -20,7 +20,7 @@ from pathlib import Path
 
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 from .mirror import SOURCE, Limits, Mirror, QueryError
 from .paths import default_db
@@ -28,7 +28,7 @@ from .providers import ProviderRanges
 from .ratelimit import RateLimiter, RateLimitMiddleware, Rule
 from .scheduler import SyncScheduler
 from .server import create_server
-from .snapshot import SnapshotPublisher
+from .snapshot import SnapshotPublisher, SnapshotUpdater
 from .usage import UsageMiddleware, UsageRecorder
 
 log = logging.getLogger("indec_mcp.http")
@@ -66,6 +66,12 @@ class Settings:
     usage_enabled: bool = True
     usage_retention_days: int = 90
     stats_token: str | None = None  # enables GET /stats; unset -> 404
+    duckdb_memory_limit: str = "1GB"
+    # Optional stateless mirror refresh from a remote snapshot URL (e.g. GCS on Cloud Run).
+    mirror_snapshot_url: str | None = None
+    mirror_refresh_seconds: float = 1800
+    # Optional 302 redirect target for GET /snapshot/indec.duckdb.gz (e.g. public GCS URL).
+    snapshot_redirect_url: str | None = None
     # GET /snapshot/indec.duckdb.gz (~12 MB) feeds local installs. A local server checks every 6h
     # and mostly gets a 304, so these only bite on abuse; the global cap bounds egress.
     snapshot_enabled: bool = True
@@ -98,6 +104,10 @@ class Settings:
             usage_enabled=os.environ.get("USAGE_ENABLED", "1") != "0",
             usage_retention_days=int(os.environ.get("USAGE_RETENTION_DAYS", cls.usage_retention_days)),
             stats_token=os.environ.get("STATS_TOKEN") or None,
+            duckdb_memory_limit=os.environ.get("DUCKDB_MEMORY_LIMIT") or cls.duckdb_memory_limit,
+            mirror_snapshot_url=(os.environ.get("MIRROR_SNAPSHOT_URL") or "").strip() or None,
+            mirror_refresh_seconds=_env_float("MIRROR_REFRESH_SECONDS", cls.mirror_refresh_seconds),
+            snapshot_redirect_url=(os.environ.get("SNAPSHOT_REDIRECT_URL") or "").strip() or None,
             snapshot_enabled=os.environ.get("SNAPSHOT_ENABLED", "1") != "0",
         )
 
@@ -125,19 +135,44 @@ class Settings:
         )
 
 
+class _RefreshMiddleware:
+    """Trigger a non-blocking snapshot refresh when requests arrive after check_every_s."""
+
+    def __init__(self, app, updater: SnapshotUpdater):
+        self.app = app
+        self.updater = updater
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and (scope["path"] == "/" or scope["path"].startswith("/mcp")):
+            if self.updater.due():
+                self.updater.trigger_refresh()
+        return await self.app(scope, receive, send)
+
+
 def build_app(
     mirror: Mirror,
     settings: Settings,
     scheduler: SyncScheduler | None = None,
     usage: UsageRecorder | None = None,
     providers: ProviderRanges | None = None,
+    updater: SnapshotUpdater | None = None,
 ):
     server = create_server(mirror)
-    snapshots = SnapshotPublisher(settings.db_path) if settings.snapshot_enabled else None
+    snapshots = (
+        SnapshotPublisher(settings.db_path)
+        if settings.snapshot_enabled and not settings.snapshot_redirect_url
+        else None
+    )
 
     @server.custom_route("/snapshot/indec.duckdb.gz", methods=["GET", "HEAD"], include_in_schema=False)
     async def snapshot(request: Request) -> Response:
         # The whole mirror (public INDEC data only), gzipped, for `indec-mcp` running locally.
+        if settings.snapshot_redirect_url:
+            return RedirectResponse(
+                settings.snapshot_redirect_url,
+                status_code=302,
+                headers={"cache-control": "public, max-age=300"},
+            )
         if snapshots is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         import anyio
@@ -167,9 +202,12 @@ def build_app(
             days = 30
         return JSONResponse(usage.report(days))
 
+    @server.custom_route("/health", methods=["GET"], include_in_schema=False)
     @server.custom_route("/healthz", methods=["GET"], include_in_schema=False)
     async def healthz(request: Request) -> JSONResponse:
         # Always 200 so the platform keeps the service up while the first sync runs.
+        if updater is not None and updater.due():
+            updater.trigger_refresh()
         try:
             datasets = mirror.datasets()
             ready = True
@@ -178,6 +216,7 @@ def build_app(
         return JSONResponse({
             "status": "ok",
             "mirror_ready": ready,
+            "mirror_source": "snapshot" if updater is not None else "local",
             "datasets": len(datasets),
             "stale_or_failed": [d["table_name"] for d in datasets if d["status"] != "ok"],
             "synced_at": max((d["synced_at"] for d in datasets), default=None),
@@ -223,6 +262,8 @@ def build_app(
         app, settings.snapshot_limiter(), path_prefix="/snapshot", proxy_hops=settings.proxy_hops,
         ip_header=settings.ip_header,
     )
+    if updater is not None:
+        app = _RefreshMiddleware(app, updater)
     if usage is not None:  # outermost, so rate-limited (429) requests are counted too
         app = UsageMiddleware(app, usage, path_prefix="/mcp", proxy_hops=settings.proxy_hops,
                               ip_header=settings.ip_header, classify=classify)
@@ -236,7 +277,17 @@ def main() -> None:
     # Stateless mode logs "Terminating session: None" on every request.
     logging.getLogger("mcp.server.streamable_http").setLevel(logging.WARNING)
     settings = Settings.from_env()
-    mirror = Mirror(settings.db_path, Limits())
+    mirror = Mirror(settings.db_path, Limits(memory_limit=settings.duckdb_memory_limit))
+
+    updater = None
+    if settings.mirror_snapshot_url:
+        updater = SnapshotUpdater(
+            settings.db_path,
+            settings.mirror_snapshot_url,
+            check_every_s=settings.mirror_refresh_seconds,
+        )
+        log.info("downloading mirror snapshot from %s to %s", settings.mirror_snapshot_url, settings.db_path)
+        updater.run_once()
 
     scheduler = None
     if settings.sync_enabled and os.environ.get("INDEC_TOKEN"):
@@ -258,7 +309,7 @@ def main() -> None:
     log.info("provider ranges loaded: %s", providers.counts())
 
     uvicorn.run(
-        build_app(mirror, settings, scheduler, usage, providers),
+        build_app(mirror, settings, scheduler, usage, providers, updater),
         host="0.0.0.0",
         port=settings.port,
         proxy_headers=False,  # we read X-Forwarded-For ourselves, counting trusted hops

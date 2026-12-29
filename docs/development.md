@@ -8,7 +8,7 @@ This page is for running the server yourself or changing its code. To use the ho
 INDEC API (api.indec.gob.ar, PostgREST, JWT)
       │  once a day: ~2,000 requests, ~20 min
       ▼
-indec-sync ──► data/indec.duckdb   (19 tables, ~2 M rows, ~32 MB, + _datasets/_columns metadata)
+indec-sync ──► data/indec.duckdb   (24 tables, ~2 M rows, ~32 MB, + _datasets/_columns metadata)
                      │  read-only, sandboxed
                      ▼
               Mirror (mirror.py, topics.py)
@@ -106,7 +106,7 @@ The hosted server runs on Railway from the `Dockerfile`. Configuration, abuse pr
 ## Other docs and scripts
 
 - [api-research.md](api-research.md): how the INDEC API works (auth, PostgREST, limits, data quirks, terms), with measurements
-- [datasets.md](datasets.md): all 19 datasets with their columns and primary keys (generated from the spec)
+- [datasets.md](datasets.md): all 24 datasets with their columns and primary keys (generated from the spec)
 - [ideas.md](ideas.md): project ideas and roadmap
 - `scripts/fetch-spec.sh`: refresh `spec/indec-openapi.json` and regenerate `datasets.md` (no token needed)
 - `INDEC_TOKEN=... scripts/probe.sh`: row counts, latency and rate-limit headers for each dataset

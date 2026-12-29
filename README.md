@@ -20,7 +20,7 @@ Sin registrarte, sin token y sin instalar nada: pegás una URL y listo.
 Esta es la única URL que necesitás:
 
 ```
-https://indec-mcp-production.up.railway.app/mcp
+https://indec-mcp-214653042568.us-central1.run.app/mcp
 ```
 
 Elegí tu aplicación:
@@ -29,7 +29,7 @@ Elegí tu aplicación:
 <summary><b>Claude Code</b> (terminal)</summary>
 
 ```bash
-claude mcp add --transport http indec https://indec-mcp-production.up.railway.app/mcp
+claude mcp add --transport http indec https://indec-mcp-214653042568.us-central1.run.app/mcp
 ```
 
 Agregá `--scope user` para tenerlo en todos tus proyectos. Después abrí `claude` y preguntá.
@@ -39,7 +39,7 @@ Agregá `--scope user` para tenerlo en todos tus proyectos. Después abrí `clau
 <summary><b>Claude</b> (claude.ai o la app de escritorio)</summary>
 
 1. Andá a **Configuración → Conectores** y elegí **Agregar conector personalizado**.
-2. Nombre: `INDEC`. URL: `https://indec-mcp-production.up.railway.app/mcp`. No requiere autenticación.
+2. Nombre: `INDEC`. URL: `https://indec-mcp-214653042568.us-central1.run.app/mcp`. No requiere autenticación.
 3. En un chat nuevo, activá el conector **INDEC** y preguntá.
 
 *Los conectores personalizados pueden depender de tu plan.*
@@ -48,7 +48,7 @@ Agregá `--scope user` para tenerlo en todos tus proyectos. Después abrí `clau
 <details>
 <summary><b>ChatGPT</b></summary>
 
-Con el **modo desarrollador** activado, creá un conector o app nueva de tipo servidor MCP con la URL `https://indec-mcp-production.up.railway.app/mcp`, sin autenticación. Después activalo en el chat.
+Con el **modo desarrollador** activado, creá un conector o app nueva de tipo servidor MCP con la URL `https://indec-mcp-214653042568.us-central1.run.app/mcp`, sin autenticación. Después activalo en el chat.
 
 *La disponibilidad depende de tu plan y del menú de ChatGPT, que cambia seguido.*
 </details>
@@ -61,7 +61,7 @@ En `~/.cursor/mcp.json` (para todos tus proyectos) o en `.cursor/mcp.json` (solo
 ```json
 {
   "mcpServers": {
-    "indec": { "url": "https://indec-mcp-production.up.railway.app/mcp" }
+    "indec": { "url": "https://indec-mcp-214653042568.us-central1.run.app/mcp" }
   }
 }
 ```
@@ -75,7 +75,7 @@ En `.vscode/mcp.json`:
 ```json
 {
   "servers": {
-    "indec": { "type": "http", "url": "https://indec-mcp-production.up.railway.app/mcp" }
+    "indec": { "type": "http", "url": "https://indec-mcp-214653042568.us-central1.run.app/mcp" }
   }
 }
 ```
@@ -123,7 +123,7 @@ La primera vez descarga una copia de los datos (unos 12 MB) y después la actual
 | **Precios mayoristas y construcción** | "¿Cuánto subieron los precios mayoristas este año?" · "¿Le ganó el costo de la mano de obra en la construcción a los salarios?" |
 | **Comercio exterior** | "¿Cuánto le exportamos a China en 2025 y qué productos?" · "¿Cuánto importamos en bienes de capital por año?" |
 | **Población** | "¿Cuánta gente vive en Córdoba?" · "¿Cuál es el departamento más poblado de Mendoza?" |
-| **Lo que quieras** | Redeterminación de obras públicas, cruces entre datasets y más: el asistente puede consultar los 19 datasets con SQL |
+| **Lo que quieras** | Redeterminación de obras públicas, supermercados, centros de compras, cruces entre datasets y más: el asistente puede consultar los 24 datasets con SQL |
 
 En los clientes que muestran *prompts* MCP también tenés atajos listos: **informe de inflación**, **panorama económico**, **evolución de la pobreza**, **comercio con un país** y **salario real**.
 
@@ -167,16 +167,17 @@ Si querés datos de muchos organismos además del INDEC, OpenArg cubre más fuen
 
 ## Datos incluidos
 
-Los **19 servicios de datos** del [Catálogo API-INDEC](https://api.indec.gob.ar), unos 2 millones de filas, actualizados todos los días a las 19:00 (hora de Argentina). El INDEC publica sus informes a las 16:00.
+Los **24 servicios de datos** del [Catálogo API-INDEC](https://api.indec.gob.ar), unos 2 millones de filas, actualizados todos los días a las 19:00 (hora de Argentina). El INDEC publica sus informes a las 16:00.
 
 - **Precios:** IPC por región y categoría (desde dic-2016), canastas básicas CBA y CBT (desde abr-2016), precios mayoristas, costo de la construcción y redeterminación de obras públicas
 - **Salarios:** índice de salarios por sector
 - **Actividad:** EMAE (general y por sectores) e índice de producción industrial manufacturera y minera
 - **Condiciones de vida:** pobreza e indigencia (semestral), mercado de trabajo (trimestral) y canasta de crianza
+- **Comercio interior y servicios:** supermercados, autoservicios mayoristas, centros de compras, electrodomésticos y encuesta de tendencia de negocios de comercio
 - **Comercio exterior:** exportaciones (desde 1986) e importaciones, por país y categoría
 - **Población:** proyecciones 2022–2040 por provincia, sexo y edad, y estimaciones por departamento 2022–2035 (base Censo 2022)
 
-Estado y fecha de la última actualización: <https://indec-mcp-production.up.railway.app/healthz>
+Estado y fecha de la última actualización: <https://indec-mcp-214653042568.us-central1.run.app/health>
 
 ## Límites de uso
 
@@ -193,12 +194,7 @@ Una pregunta normal usa pocas consultas, entre 2 y 10. Si llegás al límite, el
 
 **¿Ven mis conversaciones?** No. El servidor solo recibe las consultas de datos que hace el asistente (por ejemplo, "IPC de Alimentos desde 2025"), no tu chat.
 
-**¿Qué guarda el servidor?** Para saber cuánta gente lo usa, guarda **estadísticas anónimas durante 90 días**:
-- un identificador cifrado de tu conexión (nunca la dirección IP);
-- la app que usás (por ejemplo, "claude-code");
-- qué herramienta se usó y el tema general de la consulta (por ejemplo, "IPC Núcleo@GBA" o "China").
-
-Nunca guarda el texto de tus consultas SQL (solo los nombres de las tablas) ni tu conversación. La plataforma de hosting (Railway) puede tener sus propios registros de red. Tu conversación la procesa tu aplicación de IA (Claude, ChatGPT…) según sus propias políticas. Política completa: [PRIVACY.md](https://github.com/MagcDEV/indec-mcp/blob/main/PRIVACY.md).
+**¿Qué guarda el servidor?** La instancia pública en Google Cloud Run **no guarda analíticas de uso persistentes por pedido**. Solo mantiene contadores temporales en memoria para aplicar los límites de uso (que se pierden al reiniciarse la instancia). Google Cloud Run lleva registros técnicos estándar de red y solicitudes según [la política de privacidad de Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice). Tu conversación la procesa tu aplicación de IA (Claude, ChatGPT…) según sus propias políticas. Política completa: [PRIVACY.md](https://github.com/MagcDEV/indec-mcp/blob/main/PRIVACY.md).
 
 **¿Cuesta algo?** El servidor es gratis. Lo que uses de tu asistente de IA depende de tu plan con ese servicio.
 
@@ -211,7 +207,7 @@ Nunca guarda el texto de tus consultas SQL (solo los nombres de las tablas) ni t
 - [docs/development.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/development.md): arquitectura, herramientas MCP, cómo correrlo localmente y tests
 - [docs/deploy.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/deploy.md): despliegue, configuración, protección contra abuso y operación
 - [docs/api-research.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/api-research.md): cómo funciona la API del INDEC, con mediciones reales
-- [docs/datasets.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/datasets.md): los 19 datasets con sus columnas
+- [docs/datasets.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/datasets.md): los 24 datasets con sus columnas
 - [docs/submissions.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/submissions.md): material para publicar en directorios de MCP
 - [PRIVACY.md](https://github.com/MagcDEV/indec-mcp/blob/main/PRIVACY.md): política de privacidad
 
@@ -228,9 +224,9 @@ Nunca guarda el texto de tus consultas SQL (solo los nombres de las tablas) ni t
 **Ask Claude, ChatGPT or Cursor about Argentina's official statistics (INDEC): inflation, wages, poverty, trade and population.** There's no signup, no API token and nothing to install. Add this remote MCP server (Streamable HTTP, no auth):
 
 ```
-https://indec-mcp-production.up.railway.app/mcp
+https://indec-mcp-214653042568.us-central1.run.app/mcp
 ```
 
 To run it on your own machine instead, use `uvx indec-mcp` (stdio). It downloads a ~12 MB copy of the data on first start and keeps it fresh, still with no token.
 
-The server holds a daily copy of all 19 datasets in INDEC's new API. It offers 17 read-only tools: headline indicators; one tool per topic (CPI, wages, basic and child-raising baskets, poverty, labor market, EMAE by sector, wholesale prices, construction costs, industrial production, foreign trade with name lookup, population); series comparison such as real wages; and sandboxed SQL. It also has 5 prompts and resources. Answers cite INDEC with the period of each figure and flag provisional or confidential data. Limits are 20 requests in a burst, 30 per minute and 2,000 per day for each client. The project is unofficial and MIT-licensed. Technical documentation is in [docs/development.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/development.md).
+The server holds a daily copy of all 24 datasets in INDEC's new API. It offers 17 read-only tools: headline indicators; one tool per topic (CPI, wages, basic and child-raising baskets, poverty, labor market, EMAE by sector, wholesale prices, construction costs, industrial production, foreign trade with name lookup, population); series comparison such as real wages; and sandboxed SQL. It also has 5 prompts and resources. Answers cite INDEC with the period of each figure and flag provisional or confidential data. Limits are 20 requests in a burst, 30 per minute and 2,000 per day for each client. The project is unofficial and MIT-licensed. Technical documentation is in [docs/development.md](https://github.com/MagcDEV/indec-mcp/blob/main/docs/development.md).

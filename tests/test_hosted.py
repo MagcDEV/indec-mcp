@@ -5,6 +5,7 @@ from starlette.testclient import TestClient
 
 from indec_mcp.hosted import MAX_BODY_BYTES, Settings, build_app
 from indec_mcp.mirror import Mirror
+from indec_mcp.snapshot import SnapshotUpdater
 
 from .fixture_db import build
 
@@ -14,9 +15,9 @@ INIT = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
 CALL = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "latest_indicators", "arguments": {}}}
 
 
-def client(db, **overrides):
+def client(db, updater=None, **overrides):
     settings = replace(Settings(db_path=db), **overrides)
-    return TestClient(build_app(Mirror(db), settings))
+    return TestClient(build_app(Mirror(db), settings, updater=updater))
 
 
 @pytest.fixture
@@ -72,6 +73,8 @@ def test_per_ip_burst_is_enforced_and_other_ips_are_unaffected(db):
 def test_health_and_landing_are_not_rate_limited(db):
     with client(db, per_ip_burst=1, per_ip_per_minute=1) as c:
         assert all(c.get("/healthz").status_code == 200 for _ in range(5))
+        assert all(c.get("/health").status_code == 200 for _ in range(5))
+        assert c.get("/health").json() == c.get("/healthz").json()
 
 
 def test_oversized_bodies_are_rejected(db):
@@ -84,9 +87,48 @@ def test_settings_from_env(monkeypatch, tmp_path):
     monkeypatch.setenv("PORT", "9999")
     monkeypatch.setenv("RATE_PER_IP_PER_MINUTE", "5")
     monkeypatch.setenv("SYNC_ENABLED", "0")
+    monkeypatch.setenv("DUCKDB_MEMORY_LIMIT", "512MB")
+    monkeypatch.setenv("MIRROR_SNAPSHOT_URL", "https://storage.googleapis.com/b/indec.duckdb.gz")
+    monkeypatch.setenv("MIRROR_REFRESH_SECONDS", "600")
+    monkeypatch.setenv("SNAPSHOT_REDIRECT_URL", "https://storage.googleapis.com/b/indec.duckdb.gz")
     s = Settings.from_env()
     assert (s.port, s.per_ip_per_minute, s.sync_enabled) == (9999, 5.0, False)
     assert s.db_path == tmp_path / "x.duckdb"
+    assert s.duckdb_memory_limit == "512MB"
+    assert s.mirror_snapshot_url == "https://storage.googleapis.com/b/indec.duckdb.gz"
+    assert s.mirror_refresh_seconds == 600.0
+    assert s.snapshot_redirect_url == "https://storage.googleapis.com/b/indec.duckdb.gz"
+
+
+def test_settings_from_env_blank_urls_become_none(monkeypatch):
+    monkeypatch.setenv("MIRROR_SNAPSHOT_URL", "   ")
+    monkeypatch.setenv("SNAPSHOT_REDIRECT_URL", "")
+    s = Settings.from_env()
+    assert s.mirror_snapshot_url is None
+    assert s.snapshot_redirect_url is None
+
+
+def test_snapshot_redirect_url(db):
+    target = "https://storage.googleapis.com/example-bucket/indec.duckdb.gz"
+    with client(db, snapshot_redirect_url=target) as c:
+        for method in ("GET", "HEAD"):
+            r = c.request(method, "/snapshot/indec.duckdb.gz", follow_redirects=False)
+            assert r.status_code == 302
+            assert r.headers["location"] == target
+            assert "max-age=300" in r.headers["cache-control"]
+
+
+def test_updater_triggers_refresh_when_due(db, monkeypatch):
+    triggers = []
+    up = SnapshotUpdater(db, "https://example.test/indec.duckdb.gz", check_every_s=60)
+    monkeypatch.setattr(up, "due", lambda: True)
+    monkeypatch.setattr(up, "trigger_refresh", lambda: triggers.append(1) or True)
+    with client(db, updater=up) as c:
+        h = c.get("/healthz").json()
+        assert h["mirror_source"] == "snapshot"
+        assert len(triggers) == 1
+        assert c.post("/mcp", headers=H, json=INIT).status_code == 200
+        assert len(triggers) == 2
 
 
 def test_default_keys_rate_limits_on_x_real_ip(db):

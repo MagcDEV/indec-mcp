@@ -3,7 +3,7 @@
   "name": "io.github.MagcDEV/indec-mcp",
   "title": "INDEC Argentina (no oficial)",
   "description": "Argentina's official statistics (INDEC): inflation, wages, poverty, trade, population. No signup.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "websiteUrl": "https://github.com/MagcDEV/indec-mcp",
   "repository": {
     "url": "https://github.com/MagcDEV/indec-mcp",
@@ -21,14 +21,14 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://indec-mcp-production.up.railway.app/mcp"
+      "url": "https://indec-mcp-214653042568.us-central1.run.app/mcp"
     }
   ],
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "indec-mcp",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

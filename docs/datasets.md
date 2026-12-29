@@ -2,7 +2,44 @@
 
 Generated from `spec/indec-openapi.json` by `scripts/gen_datasets_md.py`. Do not edit by hand.
 
-Base URL: `https://api.indec.gob.ar/v1/`. 19 endpoints, all `GET`, all require a Bearer JWT.
+Base URL: `https://api.indec.gob.ar/v1/`. 24 endpoints, all `GET`, all require a Bearer JWT.
+
+## Dirección de Estadísticas de Comercio y Servicios
+
+### `/encuesta_autoservicios` — Encuesta de Autoservicios Mayoristas
+
+La Encuesta de autoservicios mayoristas presenta información sobre la evolución mensual de las ventas a los consumidores finales.
+
+- **Primary key:** `cuadro_web`, `periodo`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `area_geografica_nom`, `serie`, `tipo_de_precios`, `grupo_de_articulos`, `canal_de_venta`, `medio_de_pago`, `tipo_de_comprobante`, `unidad_de_medida`
+- **Columns:** `cuadro_web`, `periodo`, `anio`, `mes`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `area_geografica_nom`, `serie`, `tipo_de_precios`, `grupo_de_articulos`, `canal_de_venta`, `medio_de_pago`, `tipo_de_comprobante`, `unidad_de_medida`, `valor`
+
+### `/centros_compras` — Encuesta de Centros de Compras
+
+La Encuesta nacional de centros de compras presenta información sobre la evolución de las ventas en los centros de compras de la Argentina y otros indicadores relevantes para el análisis del sector.
+
+- **Primary key:** `cuadro_web`, `periodo`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `area_geografica_nom`, `serie`, `tipo_de_precios`, `rubro`, `unidad_de_medida`
+- **Columns:** `cuadro_web`, `periodo`, `anio`, `mes`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `area_geografica_nom`, `serie`, `tipo_de_precios`, `rubro`, `unidad_de_medida`, `valor`
+
+### `/encuesta_electrodomesticos` — Encuesta de Electrodomésticos y Artículos para el Hogar
+
+La Encuesta de Comercios de Electrodomésticos y Artículos para el Hogar tiene como principal objetivo medir
+
+- **Primary key:** `cuadro_web`, `periodo`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `area_geografica_nom`, `tipo_de_precios`, `grupo_de_articulos`, `articulo`, `canal_de_venta`, `medio_de_pago`, `unidad_de_medida`
+- **Columns:** `cuadro_web`, `periodo`, `anio`, `mes`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `area_geografica_nom`, `tipo_de_precios`, `grupo_de_articulos`, `articulo`, `canal_de_venta`, `medio_de_pago`, `unidad_de_medida`, `valor`
+
+### `/encuesta_supermercados` — Encuesta de Supermercados
+
+La Encuesta de supermercados presenta información sobre la evolución mensual de las ventas, con cobertura nacional y jurisdiccional (CABA, 24 partidos del Gran Buenos Aires, resto de Buenos Aires y las otras 22 provincias desagregadas).
+
+- **Primary key:** `cuadro_web`, `periodo`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `jurisdiccion_nom`, `serie`, `tipo_de_precios`, `grupo_de_articulos`, `canal_de_venta`, `medio_de_pago`, `unidad_de_medida`
+- **Columns:** `cuadro_web`, `periodo`, `anio`, `mes`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `jurisdiccion_nom`, `jurisdiccion_cod`, `serie`, `tipo_de_precios`, `grupo_de_articulos`, `canal_de_venta`, `medio_de_pago`, `unidad_de_medida`, `valor`
+
+### `/etn_comercio` — Encuesta de Tendencia de Negocios. Comercio
+
+Las encuestas de tendencia de negocios se realizan para obtener información cualitativa que permite monitorear la situación actual y predecir la evolución en el corto plazo. Un sistema de indicadores cualitativos de corto plazo es considerado un complemento valioso dentro del sistema de estadísticas cuantitativas y ha demostrado ser una herramienta apreciada para predecir los puntos de inflexión en el ciclo económico.
+
+- **Primary key:** `cuadro_web`, `periodo`, `periodo_referencia`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `sector_encuestado`, `pregunta_respondida`, `respuesta_seleccionada`, `unidad_de_medida`
+- **Columns:** `cuadro_web`, `periodo`, `anio`, `mes`, `periodo_referencia`, `tipo_de_indicador`, `tipo_de_indicador_descripcion`, `sector_encuestado`, `pregunta_respondida`, `respuesta_seleccionada`, `unidad_de_medida`, `valor`
 
 ## Dirección de Estadísticas Mineras, Manufactureras, Energéticas y de la Construcción
 
