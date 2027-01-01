@@ -165,6 +165,27 @@ Si querés datos de muchos organismos además del INDEC, OpenArg cubre más fuen
 
 ---
 
+## Arquitectura y decisiones de diseño
+
+```text
+INDEC API (api.indec.gob.ar, PostgREST, JWT)
+      │  1 sync diario: ~2.000 requests (~20 min)
+      ▼
+indec-sync ──► data/indec.duckdb   (24 tablas, ~2M de filas, swap atómico vía .tmp)
+                     │  solo lectura + sandbox
+                     ▼
+              Mirror (mirror.py, topics.py, indices.py, living.py)
+                     │
+              MCP server (server.py) ──► stdio (uvx indec-mcp)  o  Streamable HTTP (Cloud Run)
+```
+
+- **Espejo diario en DuckDB en lugar de proxy en vivo:** la API del INDEC está en beta y exige registro y token por usuario. Con un espejo centralizado que se actualiza una vez al día, los clientes consultan sin token, la latencia es local y el INDEC recibe ~2.000 requests diarios sin importar cuántos usuarios se conecten.
+- **Refresh completo con swap atómico:** el INDEC revisa cifras provisorias, así que un append incremental dejaría datos viejos. Cada sync construye `indec.duckdb.tmp`, valida conteos y claves primarias, y reemplaza la base en un solo paso para que ningún cliente lea un archivo a medio escribir. Si un dataset falla, se conserva la tabla anterior marcada como `stale`.
+- **SQL libre sandboxeado (`query_sql`):** abre la base como `ATTACH … (READ_ONLY)` en una instancia en memoria con `enable_external_access=false` (configuración bloqueada), acepta solo un `SELECT`, corta a los 5 segundos y devuelve hasta 500 filas (máximo 4 consultas concurrentes).
+- **Transparencia en datos faltantes:** en comercio exterior, las filas ocultas por secreto estadístico se reportan explícitamente junto con el resultado para que el asistente nunca muestre una suma parcial como si fuera el total.
+
+---
+
 ## Datos incluidos
 
 Los **24 servicios de datos** del [Catálogo API-INDEC](https://api.indec.gob.ar), unos 2 millones de filas, actualizados todos los días a las 19:00 (hora de Argentina). El INDEC publica sus informes a las 16:00.
