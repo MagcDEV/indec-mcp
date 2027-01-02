@@ -167,6 +167,10 @@ Si querés datos de muchos organismos además del INDEC, OpenArg cubre más fuen
 
 ## Arquitectura y decisiones de diseño
 
+![Demo de arquitectura de indec-mcp: consulta en vivo, espejo diario en DuckDB, swap atómico y secreto estadístico](https://raw.githubusercontent.com/MagcDEV/indec-mcp/main/docs/img/architecture-demo.gif)
+
+▶ [Ver video completo en 1080p con audio (35s)](docs/video/indec-mcp-demo.mp4)
+
 ```text
 INDEC API (api.indec.gob.ar, PostgREST, JWT)
       │  1 sync diario: ~2.000 requests (~20 min)
